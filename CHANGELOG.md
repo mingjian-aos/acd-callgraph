@@ -2,6 +2,28 @@
 
 对外可见的版本变化。内部审计台账不在此列；数字与口径以 `data/denominator.json` 与图为唯一源。
 
+## v4.1 — 2026-12-05
+
+**首次运行闭环**（此前 clone 下来既没有图也没有 zip，第一条 `verify_graph.py` 命令必然失败）
+
+- 新增 `scripts/get_graph.py`：一条命令下载发布包到 `release/` 并校验 md5；`--check` 只校验不联网、`--force` 重下、`--url` / `--out` 换源换落点。本仓唯一联网的脚本。
+- `verify_graph.py` / `verify_matched_rate.py` / `export_views.py` 与 `query.py` 一致，**直接读发布 zip**，默认路径 `release/acd-ffmpeg-n9.1-dev-b357bf8e.zip`；不再需要解压 106 MB。
+- 新增 `scripts/_graph_io.py`：共用图加载器（zip / json 双读），四个脚本共用一份实现。
+- 缺图报错改为可执行提示：给出 `python scripts/get_graph.py` 与资产直链，不再只是“找不到文件”。
+- README 复现章节新增「第 0 步：先取图」；`FULL_GRAPH.md`、`VERIFICATION.md`、`docs/reproduce.md`、`docs/anchors.md`、「30 秒上手」的复算命令同步为默认读 zip。
+- 所有下载链接改用 `releases/latest`（资产名不变，后续发版不必再改文档）。
+
+**许可识别**（此前 GitHub 判为 `NOASSERTION`，不显示 License 徽章，合规扫描报 unknown）
+
+- 根 `LICENSE` 改为 **CC BY 4.0 完整法律文本**（18,657 B，verbatim），由 GitHub 正常识别为 `CC-BY-4.0`。
+- 新增 `LICENSING.md`：双许可范围表、CC BY 署名条件、为什么根 `LICENSE` 只放 CC BY 4.0、版权主体与第三方说明。
+- `LICENSE-CC-BY-4.0.txt` 改为中文说明与指针（不构成正文）；`LICENSE-MIT.txt` 未改，仍是 `scripts/` 的完整 MIT 文本。
+
+**发布一致性**
+
+- 打 tag `v4.1` 与 `main` 对齐（`v4.0` 原地不动——已发布的 tag 不移动，避免读者手里的副本对不上号）。
+- 图与资产与 v4.0 **完全相同**：`b357bf8e…` / zip `2545fb57…`，全部数字未变，16 项判据 16/16 PASS。
+
 ## v4.0 — 2026-11-24
 
 **发布形态**

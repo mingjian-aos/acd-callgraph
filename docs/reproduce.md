@@ -60,11 +60,14 @@ git checkout 818cecc6e1afab932cf4d40ef0d7b8cd40311a17
 校验分三步：
 
 ```bash
-# 1) 指纹
+# 0) 取图（clone 下来没有图）——下载 + 校验 md5，落到 release/，不必解压
+python scripts/get_graph.py
+
+# 1) 指纹（解压后核对；zip 本身是 2545fb57…）
 md5sum acd_graph.json      # 应等于 b357bf8e…
 
-# 2) 16 项自洽判据（本仓 scripts/verify_graph.py）
-python scripts/verify_graph.py acd_graph.json
+# 2) 16 项自洽判据（本仓 scripts/verify_graph.py）—— 默认直读 release/ 里的 zip
+python scripts/verify_graph.py
 # 期望输出：总 16 / PASS 16 / FAIL 0
 
 # 3) 分母复算 —— 把触达率分母从头算一遍（本仓 scripts/denominator_recompute.py）

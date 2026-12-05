@@ -10,8 +10,8 @@ type: dataset
 authors:
   - name: "小鹏 (Xiao Peng)"
     email: "mingjian_aos@163.com"
-version: "v4.0"
-date-released: "2026-11-24"
+version: "v4.1"
+date-released: "2026-12-05"
 license: CC-BY-4.0
 keywords:
   - call graph

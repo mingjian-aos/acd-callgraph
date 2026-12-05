@@ -32,14 +32,15 @@ smoke_test.py    汇总：13 项，FAIL 0
 
 ## 自己跑一遍
 
-先从 [Releases v4.0](https://github.com/mingjian-aos/acd-callgraph/releases/tag/v4.0) 下载 zip，解压出 `acd_graph.json` 放到仓库根目录（或把命令里的路径改成实际位置）：
-
 ```bash
-python scripts/verify_graph.py acd_graph.json
-python scripts/verify_matched_rate.py acd_graph.json
-python scripts/query.py --graph acd_graph.json --selfcheck
+python scripts/get_graph.py          # 一次性：下载 + 校验 md5，落到 release/（约 5.1 MiB，不必解压）
+python scripts/verify_graph.py       # 16 项自洽判据
+python scripts/verify_matched_rate.py
+python scripts/query.py --selfcheck
 python scripts/smoke_test.py
 ```
+
+默认都读 `release/` 里的发布 zip；已解压的话把路径当参数传进去也一样（`python scripts/verify_graph.py acd_graph.json`）。
 
 期望结果就是上表四项；`verify_graph.py` 与 `verify_matched_rate.py` 的期望值绑当前图，若图 md5 变了必须先重新对齐判据。
 

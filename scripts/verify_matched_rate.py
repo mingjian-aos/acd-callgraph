@@ -20,7 +20,11 @@
 """
 import argparse
 import json
+import os
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _graph_io import DEFAULT_GRAPH, load_graph  # noqa: E402
 
 EXP = {
     "static": 92892,
@@ -40,8 +44,7 @@ def split_key(k):
 
 
 def load(path):
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+    return load_graph(path)
 
 
 def compute(g):
@@ -84,7 +87,8 @@ def compute(g):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("graph", help="acd_graph.json 路径")
+    ap.add_argument("graph", nargs="?", default=DEFAULT_GRAPH,
+                    help="acd_graph.json 或发布 zip（默认 release/ 里的 zip）")
     ap.add_argument("--any", action="store_true", help="不比对期望值，只打印（换图时用）")
     a = ap.parse_args()
 

@@ -11,9 +11,9 @@
 
 > 在 **FFmpeg 9.1-dev**（`n9.1-dev-1030-g818cecc6`）上的实证：**一个函数级调用图，能同时回答三件事——谁调用谁、还有谁在调用、哪一行发起的调用。**
 
-> **全量图不在 git 里。** 全量 `acd_graph.json` 解压后 **106 MB**，从 **[Releases v4.0](https://github.com/mingjian-aos/acd-callgraph/releases/tag/v4.0)** 下载压缩包（约 **5.1 MiB**，附 MD5）。仓库内置查看器只有 3 个切片，不是全图；下载与校验说明见 [`FULL_GRAPH.md`](FULL_GRAPH.md)。
+> **全量图不在 git 里。** 全量 `acd_graph.json` 解压后 **106 MB**，从 **[Releases](https://github.com/mingjian-aos/acd-callgraph/releases/latest)** 下载压缩包（约 **5.1 MiB**，附 MD5）；一条命令即可：`python scripts/get_graph.py`。仓库内置查看器只有 3 个切片，不是全图；下载与校验说明见 [`FULL_GRAPH.md`](FULL_GRAPH.md)。
 
-> **验证状态（2026-11-26）：** 16/16 自洽判据、7/7 互证率、13/13 smoke test 全部 PASS；图 md5 `b357bf8e…`。命令与本次原始输出见 [`VERIFICATION.md`](VERIFICATION.md)。这不是第三方审计，是可复现的自洽校验。
+> **验证状态（2026-11-26）：** 16/16 自洽判据、7/7 互证率、13/13 smoke test 全部 PASS；图 md5 `b357bf8e…`。命令与本次原始输出见 [`VERIFICATION.md`](VERIFICATION.md)。这不是第三方审计，是可复现的自洽校验。v4.1 只改取图流程与许可文件，**图与数字未变**。
 
 **先看 [`导读.md`](导读.md)**（英文：[`GUIDE.en.md`](GUIDE.en.md)） —— 三个结论数字、三样我们认为是稀缺的东西、以及我们没做到的部分。
 
@@ -30,7 +30,7 @@ issue 只开两条通道：
 
 ![调用图查看器](docs/preview.jpg)
 
-<sub>中文界面。查看器顶栏可随时切 `中 / EN`，英文首屏见 [`docs/preview.en.jpg`](docs/preview.en.jpg)。注意内置只有 **3 个切片**（合计 414 节点 / 1,147 边，占全图 1.07% / 1.00%），不是全图；全图请到 [Releases v4.0](https://github.com/mingjian-aos/acd-callgraph/releases/tag/v4.0) 下载。</sub>
+<sub>中文界面。查看器顶栏可随时切 `中 / EN`，英文首屏见 [`docs/preview.en.jpg`](docs/preview.en.jpg)。注意内置只有 **3 个切片**（合计 414 节点 / 1,147 边，占全图 1.07% / 1.00%），不是全图；全图请到 [Releases](https://github.com/mingjian-aos/acd-callgraph/releases/latest) 下载。</sub>
 
 ---
 
@@ -123,16 +123,31 @@ issue 只开两条通道：
 
 ## 复现（三级，按需选）
 
+### 第 0 步：先取图（一次性，约 30 秒）
+
+`git clone` 下来**没有图，也没有 zip**——106 MB 的 JSON 不进 git。任选一条：
+
+```bash
+python scripts/get_graph.py     # 下载 + 校验 md5，落到 release/（约 5.1 MiB）
+```
+
+```powershell
+# 不想跑脚本就手动下（Windows PowerShell）
+Invoke-WebRequest "https://github.com/mingjian-aos/acd-callgraph/releases/latest/download/acd-ffmpeg-n9.1-dev-b357bf8e.zip" -OutFile release\acd-ffmpeg-n9.1-dev-b357bf8e.zip
+```
+
+**不必解压**：`query.py` / `verify_graph.py` / `verify_matched_rate.py` / `export_views.py` 都直接读 zip。拿到后先跑 `python scripts/query.py --selfcheck`，应报 **38,697 / 114,175**（退出码 0）。缺图时脚本会直接把下载地址打出来。
+
 | 级 | 做什么 | 门槛 |
 |---|---|---|
 | **L0** | 只读报告与视图；比对 md5 | 零，不需要装任何东西 |
-| **L1-a** | `python scripts/verify_graph.py acd_graph.json` —— 16 项自洽判据，期望 **16/16 PASS** | Python，约 1 分钟 |
-| **L1-b** | `python scripts/export_views.py --graph acd_graph.json` —— 重新导出视角 | Python，约 1 分钟 |
+| **L1-a** | `python scripts/verify_graph.py` —— 16 项自洽判据，期望 **16/16 PASS** | Python，约 1 分钟 |
+| **L1-b** | `python scripts/export_views.py` —— 重新导出视角 | Python，约 1 分钟 |
 | **L1-c** | `python scripts/denominator_recompute.py --graph acd_graph.json --build-root <构建目录> --asm <汇编表> --touched <edges_fate_*.json> --compare data/denominator.json` —— **把 49.74% 从头算一遍**，期望 16 个字段全部一致 | Python，约 2 分钟 |
 | **L2** | 拿一个几文件的小 C 项目端到端建图 | **引擎不在本仓**——见下表下一条 |
 | **L3** | FFmpeg 全量 | 约 **3.3–3.6 小时 / 3,011 个 fate 目标** |
 
-> **L1-c 的三个外部产物**（构建目录、汇编表、`edges_fate_*.json`）**不随仓、不随 Release 分发**；缺任一，脚本只能读 `data/denominator.json` 的现值，不能重算 49.74%（会给出一致性差异清单）。
+> **L1-c 的两个前提**：三个外部产物（构建目录、汇编表、`edges_fate_*.json`）**不随仓、不随 Release 分发**；`--graph` 读的是**解压后**的 `acd_graph.json`（其余 L1 直接读 zip）。缺任一，脚本只能读 `data/denominator.json` 的现值，不能重算 49.74%（会给出一致性差异清单）。
 
 **要建自己的图（L2 / L3）**：本仓交的是数据、方法、判据与口径，**不含构建引擎**。两条路径：(1) 等引擎侧工具链开放——另行发布，**本仓不预告时间**；(2) 按 [`docs/reproduce.md`](docs/reproduce.md) 自己复刻 A / B / D / asm + static-reg 四路再合流。手上有真实工程想按同一口径出图，请按 [建图可行性模板](.github/ISSUE_TEMPLATE/feasibility-request.md) 留 repo 地址与规模，我们回**一次**可行性判断（能不能出图 / 粗估工期 / 哪部分预计拿不到），判断不出来也会直说。问答见 [`docs/faq.md`](docs/faq.md)。
 
@@ -150,7 +165,7 @@ issue 只开两条通道：
 
 ## 拿到之后怎么用（解压 / 直接读 zip → 查一个函数 → 看见每路出处）
 
-1. **拿到图**：不用解压——`scripts/query.py` 用标准库 `zipfile` 直接读 `release/` 里那个包；解压了也行，把 `--graph` 指向解压出来的 `acd_graph.json`。**不装依赖，只用标准库**（Python 3）。注意：`release/*.zip` 不入 git，**clone 下来没有这个包**——先从 Releases 下载到 `release/`；缺图时 CLI 会直接点名它找的是哪个文件。
+1. **拿到图**：`python scripts/get_graph.py` 一条命令（下载 + 校验 md5，落到 `release/`）；也可以手动从 Releases 下到 `release/`。**不用解压**——`scripts/query.py` 用标准库 `zipfile` 直接读那个包；解压了也行，把 `--graph` 指向 `acd_graph.json`。**不装依赖，只用标准库**（Python 3）。缺图时脚本会直接报出期望文件名与下载地址。
 2. **查一个函数**：`python scripts/query.py --callees av_make_error_string`
    → `av_strerror@ffmpeg-src#libavutil#error.c` ｜ `sources=runtime,static` ｜ `confidence=high` ｜ `call_sites=libavutil/error.h:114` ｜ `trace_count=772`
 3. **看见每路出处**：`python scripts/query.py --callers filter_frame` 不合并同名——`filter_frame` 的 `static` 同名定义**命中 263 个 id**，逐个列出；`python scripts/query.py --edge av_make_error_string av_strerror` 只看一条边的四路账与调用点行号；`python scripts/query.py --selfcheck` 复核 **114,175 边 / 38,697 caller 键**，一致则退出码 0。
@@ -165,8 +180,8 @@ issue 只开两条通道：
 
 - **报告与图数据**：CC BY 4.0（可引用，需署名并保留 md5 与 commit）
 - **本仓脚本**：MIT
-- 机器可读标识：`scripts/` → `MIT`；`report/`、`docs/`、`viewer/`、根目录文档与图片 → `CC-BY-4.0`。GitHub 会把本仓识别为 “Other”，因为它是双许可；以两个标准文本与本节为准。
-- 标准许可文本：[`LICENSE-MIT.txt`](LICENSE-MIT.txt)（脚本）/ [`LICENSE-CC-BY-4.0.txt`](LICENSE-CC-BY-4.0.txt)（文档与图数据）；[`LICENSE`](LICENSE) 为索引
+- 标准许可文本：[`LICENSE`](LICENSE)（**CC BY 4.0 全文**，覆盖 `report/`、`docs/`、`viewer/`、根目录文档与图片、随 Release 分发的图数据）/ [`LICENSE-MIT.txt`](LICENSE-MIT.txt)（`scripts/`）
+- 为什么根 `LICENSE` 只放 CC BY 4.0：GitHub 与多数合规扫描只读**一个** `LICENSE`，放索引或双语摘要会被判成 `NOASSERTION`（未知许可）。范围划分与署名条件逐条写在 [`LICENSING.md`](LICENSING.md)，两个标准文本都完整存在。
 - **FFmpeg 源码**：不在本仓。复现请自行 clone 到 `818cecc6e1`，遵守其 LGPL/GPL 条款。
 - 本仓只分发**分析结果**（函数名、文件路径、行号、计数），不分发任何 FFmpeg 源码片段。
 - 本仓与 FFmpeg 项目**无隶属、赞助或背书关系**；FFmpeg 名称与标识归其项目所有者，本仓仅在事实性说明中提及。

@@ -24,8 +24,9 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(HERE)
 
-# 默认图路径锚在仓根（不是当前工作目录）：在任意目录调用本脚本都能找到 release/ 下的包。
-DEFAULT_GRAPH = os.path.join(REPO_ROOT, "release", "acd-ffmpeg-n9.1-dev-b357bf8e.zip")
+sys.path.insert(0, HERE)
+from _graph_io import DEFAULT_GRAPH, missing_hint  # noqa: E402
+
 GRAPH_MEMBER = "acd_graph.json"
 
 EXPECT_CALLERS = 38697     # caller 键数（实测）
@@ -49,7 +50,7 @@ def bare(name):
 def load_graph(path):
     """读图：.zip 用 zipfile 直接取成员；其他按 UTF-8 JSON 读。"""
     if not os.path.exists(path):
-        raise UsageError("找不到图文件：%s（默认应放在 release/ 下，未解压也行）" % path)
+        raise UsageError(missing_hint(path))
 
     if path.lower().endswith(".zip"):
         try:

@@ -160,15 +160,18 @@ beyond.
 1. Open [`viewer/acd-viewer.html`](viewer/acd-viewer.html) — three views, fully offline. Click a
    node: the right pane shows which sources saw each edge, call-site lines, `trace_count`.
 2. Open [`release/MANIFEST.txt`](release/MANIFEST.txt) — bytes and md5 for graph, denominator, target set.
-3. Query a function without unzipping the 101 MB graph:
+3. Fetch the graph once, then query a function without unzipping it:
 
 ```bash
+python scripts/get_graph.py                        # ~5.1 MiB, md5-checked, into release/
 python scripts/query.py --callees av_make_error_string
 python scripts/query.py --callers filter_frame      # 263 same-name ids, listed, never merged
 python scripts/query.py --selfcheck                 # 114,175 edges / 38,697 caller keys
 ```
 
-> The zip is **not** in git — download it from Releases into `release/` first.
+> A fresh clone has **no graph and no zip** (106 MB of JSON is never committed). `get_graph.py` is
+> the one-step way; the Release asset works too. Nothing needs unpacking — the scripts read the zip
+> in place, and a missing graph prints the exact download URL.
 
 ## Got a real codebase?
 

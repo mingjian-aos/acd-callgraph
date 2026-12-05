@@ -10,7 +10,8 @@
 **怎么自己核**（只读；前两条约 2 分钟，第三条需构建目录）：
 
 ```bash
-python scripts/verify_graph.py acd_graph.json    # 期望：总 16 / PASS 16 / FAIL 0
+python scripts/get_graph.py                      # 先取图（约 5.1 MiB，落到 release/，不必解压）
+python scripts/verify_graph.py                   # 期望：总 16 / PASS 16 / FAIL 0
 python scripts/query.py --selfcheck              # 期望：caller 键 38,697 / 边 114,175
 python scripts/denominator_recompute.py --graph acd_graph.json --build-root <构建目录> --asm <汇编表> --touched <edges_fate_*.json> --compare data/denominator.json
 ```

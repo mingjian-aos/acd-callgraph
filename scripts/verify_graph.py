@@ -13,6 +13,11 @@
    判据 16 gap_class 五类 → 25420/2650/3611/2444/4572
 
    图 md5 变更后本脚本需重新对齐期望值，否则判据失效。
+
+用法：
+    python scripts/verify_graph.py                     # 默认读 release/ 里的发布 zip
+    python scripts/verify_graph.py path/to/acd_graph.json
+    python scripts/verify_graph.py path/to/acd-ffmpeg-*.zip   # 直读 zip，不必解压
 """
 import io
 import sys
@@ -21,7 +26,10 @@ import os
 import re
 from collections import Counter
 
-G = sys.argv[1] if len(sys.argv) > 1 else "acd_graph.json"
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _graph_io import DEFAULT_GRAPH, load_graph  # noqa: E402
+
+G = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_GRAPH
 BASE = os.path.dirname(os.path.abspath(G))
 
 results = []
@@ -34,8 +42,7 @@ def chk(no, name, cond, detail=""):
 
 
 print("[load] %s" % G)
-with io.open(G, "r", encoding="utf-8") as f:
-    db = json.load(f)
+db = load_graph(G)
 
 edges = db["edges"]
 summary = db.get("summary") or {}

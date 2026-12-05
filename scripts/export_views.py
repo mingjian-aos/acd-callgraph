@@ -4,17 +4,21 @@
 从 ACD 全图导出瘦身视图，注入模板生成单文件查看器。
 
 用法：
-    python export_views.py --graph acd_graph.json
+    python export_views.py                        # 默认读 release/ 里的发布 zip
+    python export_views.py --graph acd_graph.json  # 或解压后的 JSON
 
     默认写 viewer/viewer-template.html → viewer/acd-viewer.html + viewer/acd-views.json。
     想在别处另存一份、不覆盖默认产物时，显式指路径：
-    python export_views.py --graph acd_graph.json \
+    python export_views.py \
         --out-html viewer/_scratch.html --out-json viewer/_scratch.json
 
 只读图数据，不修改任何源文件。
 """
 import json, re, os, sys, datetime, math, argparse
 from collections import deque
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _graph_io import DEFAULT_GRAPH, load_graph  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TPL = os.path.join(ROOT, "viewer", "viewer-template.html")
@@ -164,7 +168,8 @@ def pick(edges, want):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--graph", default="acd_graph.json", help="全图 JSON 路径（默认 acd_graph.json）")
+    ap.add_argument("--graph", default=DEFAULT_GRAPH,
+                    help="全图来源：发布 zip（默认）或解压后的 acd_graph.json")
     # 可指定模板与产物路径，缺省与旧版一致
     ap.add_argument("--template", default=None, help="模板 HTML（默认 viewer/viewer-template.html）")
     ap.add_argument("--out-html", default=None, help="产物 HTML（默认 viewer/acd-viewer.html）")
@@ -176,8 +181,7 @@ def main():
     out_json = args.out_json or OUT_JSON
 
     print("读取图:", args.graph)
-    with open(args.graph, "r", encoding="utf-8") as f:
-        raw = json.load(f)
+    raw = load_graph(args.graph)
 
     edges = raw["edges"]
     rev = {}
