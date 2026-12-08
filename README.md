@@ -1,6 +1,6 @@
 # ACD · 多源合流调用图
 
-> **明鉴AOS** · Agent 操作系统 · 工具总线 / 权限 / 任务 / 长期记忆 / 个人网关
+> **明鉴AOS** · Agent 操作系统 · 工具总线 / 权限 / 任务 / 长期记忆 / 个人网关 · [主页](https://github.com/mingjian-aos)（本页是其中一块：M3 调用图引擎的 C/C++ 落地）
 
 > **EN** — A multi-source fused function-level call graph, validated on FFmpeg:
 > **114,175 edges / 38,697 callers / 49.74% function reach** (touched ÷ instrumentable), fused from static parsing (incl. macro expansion),

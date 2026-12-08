@@ -2,7 +2,7 @@
 
 > 中文 → [README.md](README.md) ｜ 中文导读（八节） → [导读.md](导读.md) ｜ **English guide → [GUIDE.en.md](GUIDE.en.md)**
 
-> Part of **Mingjian AOS** — an Agent OS: tool bus, permissions, tasks, long-term memory, and a personal gateway on your own machine.
+> Part of **Mingjian AOS** — an Agent OS: tool bus, permissions, tasks, long-term memory, and a personal gateway on your own machine. [Profile](https://github.com/mingjian-aos) — this page is one piece: the C/C++ landing of the M3 call-graph engine.
 
 A function-level call graph built by fusing four independent sources — static parsing (with macro
 expansion), runtime instrumentation, disassembly, and function-pointer registry analysis — and
